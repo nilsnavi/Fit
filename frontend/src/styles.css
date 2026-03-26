@@ -1,0 +1,427 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #f8fafc;
+  background: #0f172a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #0f172a 0%, #111827 100%); }
+
+a { color: inherit; text-decoration: none; }
+
+.app-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  padding: 24px 20px 8px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.topbar p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+}
+
+.pwa-banners {
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.content {
+  flex: 1;
+  padding: 12px 16px 98px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #1e293b;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+input {
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: white;
+  padding: 12px;
+}
+
+select {
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: white;
+  padding: 12px;
+}
+
+.rpe-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.rpe-btn, .primary-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.rpe-btn {
+  background: #1e293b;
+  color: white;
+}
+
+.rpe-btn.active, .primary-btn {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: white;
+}
+
+.secondary-btn {
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px;
+  cursor: pointer;
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+.small-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  background: #334155;
+  color: white;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.status-banner {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.warning-banner {
+  border-color: #92400e;
+  background: rgba(120, 53, 15, 0.3);
+}
+
+.update-banner {
+  border-color: #1d4ed8;
+}
+
+.install-banner {
+  border-color: #5b21b6;
+}
+
+.info-banner {
+  border-color: #047857;
+}
+
+.sync-pill {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.sync-pill-saved_locally {
+  border-color: #92400e;
+  color: #fcd34d;
+}
+
+.sync-pill-syncing {
+  border-color: #1d4ed8;
+  color: #93c5fd;
+}
+
+.sync-pill-synced {
+  border-color: #166534;
+  color: #86efac;
+}
+
+.sync-pill-failed {
+  border-color: #b91c1c;
+  color: #fca5a5;
+}
+
+.workout-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sets-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.sets-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-workout-screen {
+  gap: 12px;
+}
+
+.active-controls {
+  gap: 10px;
+}
+
+.active-exercise-list {
+  gap: 14px;
+}
+
+.active-exercise-item {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid transparent;
+}
+
+.active-exercise-item.selected {
+  border-color: rgba(96, 165, 250, 0.6);
+}
+
+.active-exercise-head {
+  align-items: flex-start;
+}
+
+.set-row {
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.set-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.touch-btn {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+.touch-icon-btn {
+  min-height: 34px;
+  min-width: 42px;
+  font-size: 14px;
+}
+
+.share-preview-image {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  margin-top: 10px;
+}
+
+.share-preview-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chart-wrap {
+  height: 230px;
+  margin-top: 12px;
+}
+
+.set-history-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-workout-row {
+  display: grid;
+  gap: 4px;
+}
+
+.filters-row {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.segment-btn {
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segment-btn.active {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-color: transparent;
+  color: white;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 16px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+  text-align: center;
+  flex: 1;
+  min-width: 96px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #1e293b;
+  font-size: 14px;
+}
+
+.bottom-nav a.active {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    padding: 18px 14px 8px;
+  }
+
+  .topbar h1 {
+    font-size: 22px;
+  }
+
+  .topbar p {
+    font-size: 13px;
+  }
+
+  .content {
+    padding: 10px 12px 98px;
+  }
+
+  .pwa-banners {
+    padding: 0 12px;
+  }
+
+  .card {
+    border-radius: 16px;
+    padding: 12px;
+  }
+
+  .chart-wrap {
+    height: 200px;
+  }
+
+  .set-history-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    justify-items: flex-start;
+  }
+
+  .segment-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .share-preview-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom-nav {
+    gap: 6px;
+    padding: 10px 12px 16px;
+  }
+
+  .bottom-nav a {
+    min-width: 84px;
+    padding: 10px;
+    font-size: 13px;
+  }
+}

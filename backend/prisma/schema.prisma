@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(uuid())
+  telegramId      String            @unique @map("telegram_id")
+  username        String?
+  firstName       String?           @map("first_name")
+  lastName        String?           @map("last_name")
+  photoUrl        String?           @map("photo_url")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  workouts        Workout[]
+  exercises       Exercise[]
+  templates       WorkoutTemplate[]
+  personalRecords PersonalRecord[]
+  settings        UserSettings?
+  streak          Streak?
+  ownedSocialRooms      SocialRoom[]          @relation("OwnedSocialRooms")
+  socialRoomMemberships SocialRoomMember[]
+  createdChallenges     Challenge[]           @relation("ChallengeCreator")
+  challengeParticipants ChallengeParticipant[]
+  leaderboardEntries    LeaderboardEntry[]
+
+  @@map("users")
+}
+
+model Workout {
+  id               String            @id @default(uuid())
+  userId           String            @map("user_id")
+  date             DateTime          @default(now())
+  status           WorkoutStatus     @default(IN_PROGRESS)
+  startedAt        DateTime          @default(now()) @map("started_at")
+  completedAt      DateTime?         @map("completed_at")
+  duration         Int?
+  notes            String?
+  sourceTemplateId String?           @map("source_template_id")
+  sourceWorkoutId  String?           @map("source_workout_id")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items            WorkoutExercise[]
+  sourceTemplate   WorkoutTemplate?  @relation("TemplateSourceWorkouts", fields: [sourceTemplateId], references: [id], onDelete: SetNull)
+  sourceWorkout    Workout?          @relation("WorkoutClones", fields: [sourceWorkoutId], references: [id], onDelete: SetNull)
+  clones           Workout[]         @relation("WorkoutClones")
+  personalRecords  PersonalRecord[]
+
+  @@index([userId, date])
+  @@index([sourceTemplateId])
+  @@index([sourceWorkoutId])
+  @@map("workouts")
+}
+
+model Exercise {
+  id              String                    @id @default(uuid())
+  name            String
+  muscleGroup     String                    @map("muscle_group")
+  isCustom        Boolean                   @default(false) @map("is_custom")
+  userId          String?                   @map("user_id")
+  createdAt       DateTime                  @default(now()) @map("created_at")
+  user            User?                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutItems    WorkoutExercise[]
+  templateItems   WorkoutTemplateExercise[]
+  personalRecords PersonalRecord[]
+
+  @@index([muscleGroup])
+  @@index([userId])
+  @@map("exercises")
+}
+
+model WorkoutExercise {
+  id          String   @id @default(uuid())
+  workoutId   String   @map("workout_id")
+  exerciseId  String   @map("exercise_id")
+  order       Int      @default(0)
+  workout     Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  sets        Set[]
+
+  @@index([workoutId, order])
+  @@unique([workoutId, order])
+  @@map("workout_exercises")
+}
+
+model Set {
+  id                String          @id @default(uuid())
+  workoutExerciseId String          @map("workout_exercise_id")
+  weight            Float
+  reps              Int
+  rpe               Int
+  restTimeSec       Int?            @map("rest_time_seconds")
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  personalRecords   PersonalRecord[]
+
+  @@index([workoutExerciseId, createdAt])
+  @@map("sets")
+}
+
+model WorkoutTemplate {
+  id             String                    @id @default(uuid())
+  userId         String                    @map("user_id")
+  name           String
+  description    String?
+  createdAt      DateTime                  @default(now()) @map("created_at")
+  updatedAt      DateTime                  @updatedAt @map("updated_at")
+  user           User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items          WorkoutTemplateExercise[]
+  sourceWorkouts Workout[]                 @relation("TemplateSourceWorkouts")
+
+  @@index([userId, updatedAt])
+  @@map("workout_templates")
+}
+
+model WorkoutTemplateExercise {
+  id          String          @id @default(uuid())
+  templateId  String          @map("template_id")
+  exerciseId  String          @map("exercise_id")
+  order       Int             @default(0)
+  template    WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  exercise    Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([templateId, order])
+  @@unique([templateId, order])
+  @@map("workout_template_exercises")
+}
+
+model PersonalRecord {
+  id         String               @id @default(uuid())
+  userId     String               @map("user_id")
+  exerciseId String               @map("exercise_id")
+  workoutId  String?              @map("workout_id")
+  setId      String?              @map("set_id")
+  metric     PersonalRecordMetric
+  value      Float
+  achievedAt DateTime             @default(now()) @map("achieved_at")
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @updatedAt @map("updated_at")
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise             @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  workout    Workout?             @relation(fields: [workoutId], references: [id], onDelete: SetNull)
+  set        Set?                 @relation(fields: [setId], references: [id], onDelete: SetNull)
+
+  @@index([userId, updatedAt])
+  @@unique([userId, exerciseId, metric])
+  @@map("personal_records")
+}
+
+model UserSettings {
+  id                   String   @id @default(uuid())
+  userId               String   @unique @map("user_id")
+  weightUnit           String   @default("kg") @map("weight_unit")
+  restTimerEnabled     Boolean  @default(true) @map("rest_timer_enabled")
+  notificationsEnabled Boolean  @default(true) @map("notifications_enabled")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model Streak {
+  id              String   @id @default(uuid())
+  userId          String   @unique @map("user_id")
+  currentStreak   Int      @default(0) @map("current_streak")
+  longestStreak   Int      @default(0) @map("longest_streak")
+  lastWorkoutDate DateTime? @map("last_workout_date")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("streaks")
+}
+
+model SocialRoom {
+  id          String             @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String             @map("owner_id")
+  privacy     RoomPrivacy        @default(PRIVATE)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  owner       User               @relation("OwnedSocialRooms", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     SocialRoomMember[]
+  challenges  Challenge[]
+  leaderboards LeaderboardSnapshot[]
+
+  @@index([ownerId, createdAt])
+  @@map("social_rooms")
+}
+
+model SocialRoomMember {
+  id        String         @id @default(uuid())
+  roomId    String         @map("room_id")
+  userId    String         @map("user_id")
+  role      SocialRoomRole @default(MEMBER)
+  joinedAt  DateTime       @default(now()) @map("joined_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  room      SocialRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId, joinedAt])
+  @@map("social_room_members")
+}
+
+model Challenge {
+  id          String                 @id @default(uuid())
+  roomId       String                @map("room_id")
+  creatorId    String                @map("creator_id")
+  title        String
+  description  String?
+  metric       ChallengeMetric
+  status       ChallengeStatus       @default(DRAFT)
+  startsAt     DateTime              @map("starts_at")
+  endsAt       DateTime              @map("ends_at")
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+  room         SocialRoom            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  creator      User                  @relation("ChallengeCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  participants ChallengeParticipant[]
+
+  @@index([roomId, status, startsAt])
+  @@index([creatorId, createdAt])
+  @@map("challenges")
+}
+
+model ChallengeParticipant {
+  id          String    @id @default(uuid())
+  challengeId String    @map("challenge_id")
+  userId      String    @map("user_id")
+  score       Float     @default(0)
+  rank        Int?
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@index([challengeId, score])
+  @@map("challenge_participants")
+}
+
+model LeaderboardSnapshot {
+  id           String           @id @default(uuid())
+  roomId        String          @map("room_id")
+  metric        LeaderboardMetric
+  periodStart   DateTime        @map("period_start")
+  periodEnd     DateTime        @map("period_end")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  room          SocialRoom      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  entries       LeaderboardEntry[]
+
+  @@index([roomId, metric, periodStart, periodEnd])
+  @@map("leaderboard_snapshots")
+}
+
+model LeaderboardEntry {
+  id          String              @id @default(uuid())
+  snapshotId  String              @map("snapshot_id")
+  userId      String              @map("user_id")
+  rank        Int
+  score       Float
+  createdAt   DateTime            @default(now()) @map("created_at")
+  snapshot    LeaderboardSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, userId])
+  @@index([snapshotId, rank])
+  @@map("leaderboard_entries")
+}
+
+enum WorkoutStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum PersonalRecordMetric {
+  MAX_WEIGHT
+  MAX_REPS
+  BEST_ESTIMATED_1RM
+}
+
+enum RoomPrivacy {
+  PUBLIC
+  PRIVATE
+}
+
+enum SocialRoomRole {
+  OWNER
+  MODERATOR
+  MEMBER
+}
+
+enum ChallengeStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum ChallengeMetric {
+  TOTAL_VOLUME
+  TOTAL_WORKOUTS
+  BEST_ESTIMATED_1RM
+}
+
+enum LeaderboardMetric {
+  TOTAL_VOLUME
+  TOTAL_WORKOUTS
+  BEST_ESTIMATED_1RM
+}
